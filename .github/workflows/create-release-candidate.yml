@@ -13,8 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # Checked out here rather than by the action below so pnpm/action-setup has
+      # a package.json to read `packageManager` from. fetch-depth matches what the
+      # action would have used: the changelog and commit list need full history.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # prepare_release.sh runs the locked commit-and-tag-version via `pnpm exec`.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
       - uses: dequelabs/axe-api-team-public/.github/actions/create-release-candidate-v1@main
         with:
+          should-checkout: false
           token: ${{ secrets.PAT }}
           base: "master"
           head: "develop"

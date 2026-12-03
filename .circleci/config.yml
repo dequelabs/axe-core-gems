@@ -15,9 +15,21 @@ commands:
     description: Install dependencies and bootstrap packages
     steps:
       - checkout
-      - browser-tools/install-browser-tools
+      - browser-tools/install-browser-tools:
+          # Chrome 158 rejects the `origin: '*'` that Capybara 3.39.2 passes to
+          # Storage.clearDataForOrigin when resetting sessions ("* is not a valid
+          # URL"), failing every Capybara e2e test. Pinned to the last version CI
+          # passed on. Google can drop old builds from its download pool, so
+          # remove this pin once a Capybara release handles the error.
+          chrome-version: "156.0.8078.47"
       - node/install:
           node-version: "22"
+      - run:
+          name: Install pnpm
+          # pnpm/action-setup is a GitHub Action, so CircleCI cannot use it. This
+          # step does the same job: it installs the version pinned by
+          # `packageManager` in package.json.
+          command: npm install -g "$(node -p 'require("./package.json").packageManager')"
       - run: gem install bundler # setup bundler
       - run: rake bootstrap # bootstrap packages
 
@@ -49,7 +61,7 @@ jobs:
           bundle install && bundle exec cucumber
       # e2e test - selenium, axe 4.3.x
       - run: |
-          npm i
+          pnpm install --frozen-lockfile
           cd node_modules/axe-test-fixtures/fixtures && python3 -m http.server &
           sleep 1 # Just wait a bit for the http server to startup
           cd packages/axe-core-api/e2e/selenium

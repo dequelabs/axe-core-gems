@@ -10,7 +10,7 @@
 -  Rake as task runner
 -  RSpec for testing
 -  Cucumber for testing
--  Node/npm are necessary for pulling down the [axe-core][] package
+-  Node/pnpm are necessary for pulling down the [axe-core][] package
 - **(optional)** Brewdler for system dependencies (chromedriver, etc)
 
 ### Ruby version management
@@ -22,6 +22,10 @@ The `.ruby-version` is intentionally ignored from the repo for the same reason t
 ### Node version management
 
 Similar to rbenv, [nodenv](https://github.com/nodenv/nodenv) is the recommended node version manager if you have or need multiple versions of node installed simultaneously.
+
+### pnpm
+
+Node dependencies are managed with [pnpm](https://pnpm.io). The version is pinned by the `packageManager` field in the root `package.json`. Run `corepack enable` once to pick it up automatically, or install it with `npm install -g pnpm`.
 
 ### Bundler
 
